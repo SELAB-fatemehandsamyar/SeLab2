@@ -1,17 +1,19 @@
+from store.notifiers import CompositeNotifier, ConsoleEmailNotifier, ConsoleSmsNotifier, ConsolePushNotifier
+
+
 class NotificationService:
+    def __init__(self):
+        self._notifier = CompositeNotifier(
+            email_notifier=ConsoleEmailNotifier(),
+            sms_notifier=ConsoleSmsNotifier(),
+            push_notifier=ConsolePushNotifier(),
+        )
+
     def send_email(self, customer, message: str) -> None:
-        print(f"[email] to {customer.email}: {message}")
+        self._notifier.send_email(customer, message)
 
     def send_sms(self, customer, message: str) -> None:
-        print(f"[sms] to {customer.phone}: {message}")
+        self._notifier.send_sms(customer, message)
 
     def send_push(self, customer, message: str) -> None:
-        print(f"[push] to {customer.name}: {message}")
-
-
-class SmsOnlyNotifier(NotificationService):
-    def send_email(self, customer, message: str) -> None:
-        raise NotImplementedError("An SMS notifier cannot send email")
-
-    def send_push(self, customer, message: str) -> None:
-        raise NotImplementedError("An SMS notifier cannot send push")
+        self._notifier.send_push(customer, message)

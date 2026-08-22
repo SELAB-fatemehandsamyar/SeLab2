@@ -2,15 +2,22 @@ from store.models import BundleOrder, Order
 from store.notification import NotificationService
 from store.payment import PaymentProcessor
 from store.pricing import DiscountCalculator
+from store.repository import OrderRepository
 from store.storage import MySqlDatabase
 
 
 class OrderService:
-    def __init__(self):
-        self.discount_calculator = DiscountCalculator()
-        self.payment_processor = PaymentProcessor()
-        self.notification = NotificationService()
-        self.database = MySqlDatabase()
+    def __init__(
+        self,
+        discount_calculator: DiscountCalculator | None = None,
+        payment_processor: PaymentProcessor | None = None,
+        notification: NotificationService | None = None,
+        repository: OrderRepository | None = None,
+    ):
+        self.discount_calculator = discount_calculator or DiscountCalculator()
+        self.payment_processor = payment_processor or PaymentProcessor()
+        self.notification = notification or NotificationService()
+        self.repository = repository or MySqlDatabase()
 
     def process_order(self, order: Order, notify: bool = True) -> Order:
         # 1. validate
@@ -30,7 +37,7 @@ class OrderService:
 
         # 4. persist
         order.status = "paid"
-        self.database.save_order(order)
+        self.repository.save_order(order)
 
         # 5. notify
         if notify:

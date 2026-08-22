@@ -1,28 +1,21 @@
 from store.models import Order
+from store.payment_methods import PaymentMethod, CreditCardPayment, PayPalPayment, BitcoinPayment, CashPayment
 
 
 class PaymentProcessor:
+    def __init__(self, methods: list[PaymentMethod] | None = None):
+        self._methods = methods or [
+            CreditCardPayment(),
+            PayPalPayment(),
+            BitcoinPayment(),
+            CashPayment(),
+        ]
+
     def process(self, order: Order, amount: float) -> str:
         method = order.payment_method
 
-        if method == "credit_card":
-            card = order.customer.credit_card
-            print(f"[payment] Charging card {card} {amount:.2f}")
-            return f"paid_by_credit_card:{amount:.2f}"
+        for payment_method in self._methods:
+            if payment_method.__class__.__name__.lower().replace("payment", "") == method.replace("_", ""):
+                return payment_method.process(order, amount)
 
-        elif method == "paypal":
-            email = order.customer.email
-            print(f"[payment] Charging PayPal {email} {amount:.2f}")
-            return f"paid_by_paypal:{amount:.2f}"
-
-        elif method == "bitcoin":
-            address = order.customer.bitcoin_address
-            print(f"[payment] Charging BTC {address} {amount:.2f}")
-            return f"paid_by_bitcoin:{amount:.2f}"
-
-        elif method == "cash":
-            print(f"[payment] Cash payment from {order.customer.name} {amount:.2f}")
-            return f"paid_by_cash:{amount:.2f}"
-
-        else:
-            raise ValueError(f"Unknown payment method: {method!r}")
+        raise ValueError(f"Unknown payment method: {method!r}")

@@ -10,9 +10,6 @@ class Customer:
     phone: str = ""
     is_vip: bool = False
     address: str = ""
-    credit_card: str = ""
-    bitcoin_address: str = ""
-    cash_payment: bool = False
 
 
 @dataclass
