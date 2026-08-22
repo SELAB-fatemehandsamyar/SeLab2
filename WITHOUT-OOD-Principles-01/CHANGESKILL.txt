@@ -1,0 +1,42 @@
+Change Tracking Skill - Online Shop Cash Payment Feature Addition
+
+This skill documents every code change when adding the cash-payment feature, 
+including files, methods, lines, conditions, and dependencies.
+
+=== DETAILED CHANGE TABLE ===
+
+| File / Class | Change Type | Explanation |
+|--------------|-------------|-------------|
+| `store_original/src/PaymentProcessor.java` | Removed | Entire class deleted; its balance-tracking and method-setting functions were no longer needed after restructure |
+| `store_original/src/Order.java` | Methods removed | `payWithCreditCard(double)` and `payWithCash(double)` deleted; these handled payment directly instead of using a shared interface |
+| `store_original/src/Order.java` | Lines changed | Checkout flow simplified: removed conditional dispatch to specific payment methods; now uses a simpler checkout call |
+| `store_original/src/Main.java` | Method calls changed | Replaced `order.payWithCreditCard(50.0)` and `order.payWithCash(30.0)` with new payment method setup and checkout sequence |
+| `WITHOUT-OOD-Principles-01/store/PaymentMethod.cs` | New file | Added file with `pay(double amount)` method to serve as a common payment contract |
+| `WITHOUT-OOD-Principles-01/store/CreditCardPayment.cs` | New file | Added class implementing the payment contract with credit card logic |
+| `WITHOUT-OOD-Principles-01/store/CashPayment.cs` | New file | Added class implementing the payment contract with cash logic and amount condition check |
+| `WITHOUT-OOD-Principles-01/store/CashPayment.cs` | Condition added | Added `if (amount <= 100)` check to validate cash payment acceptance amount |
+| `WITHOUT-OOD-Principles-01/store/Order.cs` | Methods removed | Removed `payWithCreditCard(double)` and `payWithCash(double)`; these were duplicated payment methods |
+| `WITHOUT-OOD-Principles-01/store/Order.cs` | Methods added | Added `setPaymentMethod(PaymentMethod)` to allow setting which payment type to use |
+| `WITHOUT-OOD-Principles-01/store/Order.cs` | Methods added | Added `checkout()` that triggers the selected payment method's pay routine |
+| `WITHOUT-OOD-Principles-01/store/Main.cs` | Dependency changed | Now references the payment contract file instead of calling specific payment methods directly |
+| `WITHOUT-OOD-Principles-01/store/Main.cs` | Usage pattern changed | Demonstrates both payment types through the setup: first credit card, then cash |
+
+=== CHANGE CATEGORY SUMMARY ===
+
+- **Files created**: 5 (PaymentMethod, CreditCardPayment, CashPayment, Order, Main in new folder)
+- **Files removed/renamed**: 1 (PaymentProcessor.java removed from original; original Order.java restructured)
+- **Methods added**: 4 (PaymentMethod.pay, CashPayment.pay, Order.setPaymentMethod, Order.checkout)
+- **Methods removed**: 4 (PaymentProcessor class methods, Order.payWithCreditCard, Order.payWithCash, Main's direct payment calls)
+- **Conditions added**: 1 (CashPayment: `if (amount <= 100)` validation check for cash acceptance)
+- **Dependencies changed**: Original Order directly handled credit card and cash payments; new Order uses setPaymentMethod to receive which type to use
+- **Consecutive lines affected**: Checkout flow reorganized from calling separate payment methods to a two-step setup then checkout pattern
+- **Code simplified**: Original Order had two separate payment methods with duplicated logic; new structure uses one setup method and one checkout call
+
+=== PROCESS NOTE ===
+
+This tracking skill documents each mechanical change when adding the cash-payment feature: 
+which files were created/removed, what methods were added or deleted, what condition was 
+included, and how dependencies shifted. All changes follow the /addFeatureNoCorrection approach 
+without applying OOD principles - just targeted additions and modifications to implement the 
+feature. The table can be reported to show exactly what code was changed, added, or removed 
+during the feature implementation.
